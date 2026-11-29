@@ -9,11 +9,9 @@ import com.example.authentication_system.exception.AppException;
 import com.example.authentication_system.exception.ErrorCode;
 import com.example.authentication_system.mapper.UserMapper;
 import com.example.authentication_system.repository.UserRepository;
-import com.example.authentication_system.utils.Constance;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -37,11 +35,12 @@ public class AuthService {
         PasswordEncoder passwordEncoder = securityConfig.passwordEncoder();
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         Set<Roles> roles = new HashSet<>();
-        roles.add(Roles.ROLES_USER);
+        roles.add(Roles.USER);
         user.setRoles(roles);
         user = userRepository.save(user);
 
         return RegisterResponse.builder()
+                .id(user.getId())
                 .email(user.getEmail())
                 .fullName(user.getFullName())
                 .password(user.getPassword())
