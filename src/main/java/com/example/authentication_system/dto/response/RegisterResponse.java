@@ -12,6 +12,7 @@ import java.util.Set;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class RegisterResponse {
+    Long id;
     String email;
     String fullName;
     String password;

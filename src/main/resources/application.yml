@@ -5,9 +5,9 @@ spring:
     active: dev
 app:
   jwt:
-    secret: "de4f95dea56187f0eb1c3289607a6e25369d4d0912f10bc81c101ad3812ac0d7273b18a1bec81121"
-    issuer: "https://auth.example.com"
-    audience: "https://api.example.com"
+    secret: ${JWT_SECRET}
+    issuer: auth-service
+    audience: ecommerce-api
     access-ttl: 15m
     refresh-ttl: 7d
     refresh-grace: 20s
