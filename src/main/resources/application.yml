@@ -18,6 +18,26 @@ app:
       window: 15m
     password:
       bcrypt-strength: 12
+    cors:
+      allowed-origins:
+        0: http://localhost:3000
+        1: http://localhost:5173
+      allowed-methods:
+        0: GET
+        1: POST
+        2: PUT
+        3: PATCH
+        4: DELETE
+        5: OPTIONS
+      allowed-headers:
+        0: Authorization
+        1: Content-Type
+        2: Accept
+        3: Origin
+        4: X-Requested-With
+      exposed-headers:
+        0: Set-Cookie
+      max-age: 3600s
   password-reset:
     ttl: 30m
 server:
