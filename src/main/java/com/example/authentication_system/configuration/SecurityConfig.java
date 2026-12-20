@@ -4,6 +4,7 @@ import com.example.authentication_system.custom.CustomAccessDeniedHandler;
 import com.example.authentication_system.custom.CustomAuthEntryPoint;
 import com.example.authentication_system.duration.JwtProperties;
 import com.example.authentication_system.enums.Roles;
+import com.example.authentication_system.exception.FilterChainExceptionHandler;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,6 +26,7 @@ import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfigurationSource;
 
@@ -49,6 +51,7 @@ public class SecurityConfig {
     private final JwtAuthenticationConverter jwtAuthenticationConverter;
     private final CustomAccessDeniedHandler customAccessDeniedHandler;
     private final CustomAuthEntryPoint customAuthEntryPoint;
+    private final FilterChainExceptionHandler filterChainExceptionHandler;
     
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -74,6 +77,7 @@ public class SecurityConfig {
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
+                .addFilterBefore(filterChainExceptionHandler, BearerTokenAuthenticationFilter.class)
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(authenticationEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler)
