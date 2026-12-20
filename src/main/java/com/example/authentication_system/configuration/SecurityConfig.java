@@ -2,21 +2,20 @@ package com.example.authentication_system.configuration;
 
 import com.example.authentication_system.custom.CustomAccessDeniedHandler;
 import com.example.authentication_system.custom.CustomAuthEntryPoint;
-import com.example.authentication_system.dto.response.ApiResponse;
 import com.example.authentication_system.duration.JwtProperties;
-import com.example.authentication_system.exception.ErrorCode;
+import com.example.authentication_system.enums.Roles;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.MediaType;
+import org.springframework.http.ResponseCookie;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -27,12 +26,10 @@ import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.web.servlet.HandlerExceptionResolver;
-import tools.jackson.databind.ObjectMapper;
+import org.springframework.web.cors.CorsConfigurationSource;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
@@ -72,7 +69,11 @@ public class SecurityConfig {
             CustomAuthEntryPoint authenticationEntryPoint,
             CustomAccessDeniedHandler accessDeniedHandler) {
         http
+                .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                )
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(authenticationEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler)
@@ -87,6 +88,7 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**").permitAll()
+                        .requestMatchers("/admin/**").hasRole(String.valueOf(Roles.ADMIN))
                         .anyRequest().authenticated()
                 );
         return http.build();
@@ -125,5 +127,25 @@ public class SecurityConfig {
         );
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(withIssuer, withAudience));
         return decoder;
+    }
+
+    public ResponseCookie createRefreshTokenCookie(String refreshToken, boolean isSecure) {
+        return ResponseCookie.from("refresh_token", refreshToken)
+                .httpOnly(true)
+                .secure(isSecure)
+                .sameSite("Strict")
+                .path("/api/v1/auth")
+                .maxAge(jwtProperties.refreshTtl())
+                .build();
+    }
+
+    public ResponseCookie clearRefreshTokenCookie(boolean isSecure) {
+        return ResponseCookie.from("refresh_token", "")
+                .httpOnly(true)
+                .secure(isSecure)
+                .sameSite("Strict")
+                .path("/api/v1/auth")
+                .maxAge(0)
+                .build();
     }
 }

@@ -28,3 +28,7 @@ spring:
     host: localhost
     port: 1025
     protocol: smtp
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}
